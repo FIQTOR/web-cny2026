@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chinese New Year 2026</title>
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --red-paper: #b30000;
+            --red-dark: #7a0000;
+            --gold-gradient: linear-gradient(135deg, #bf953f 0%, #fcf6ba 45%, #b38728 70%, #fbf5b7 100%);
+            --gold-border: #d4af37;
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle, #3d0000 0%, #000000 100%);
+            font-family: 'serif';
+            overflow: hidden;
+        }
+
+        .main-wrapper {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transform: translateY(50px);
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Container Utama dengan Bayangan Dalam */
+        .angpao-container {
+            position: relative;
+            width: 230px;
+            height: 330px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            perspective: 1500px;
+        }
+
+        .angpao-container:hover {
+            transform: scale(1.03) rotateY(5deg);
+        }
+
+        /* Tekstur Kertas dengan Motif */
+        .paper-texture {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: var(--red-paper);
+            /* Motif Tradisional Menggunakan Overlay Transparan */
+            background-image: url('https://www.transparenttextures.com/patterns/paper-fibers.png'),
+                linear-gradient(135deg, rgba(255, 215, 0, 0.05) 25%, transparent 25%, transparent 50%, rgba(255, 215, 0, 0.05) 50%, rgba(255, 215, 0, 0.05) 75%, transparent 75%, transparent);
+            background-size: auto, 40px 40px;
+            border-radius: 15px;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.8), inset 0 0 30px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            z-index: 1;
+        }
+
+        /* Surat / Message */
+        .message-card {
+            position: absolute;
+            top: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 210px;
+            height: 310px;
+            background: #fffdf0;
+            border-radius: 8px;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: transform 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+            padding: 25px;
+            box-sizing: border-box;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 2px solid #f0e68c;
+        }
+
+        .message-card h2 {
+            color: var(--red-paper);
+            font-size: 24px;
+            text-align: center;
+            margin: 15px 0;
+            border-bottom: 2px solid var(--gold-border);
+            padding-bottom: 10px;
+        }
+
+        /* Saku Depan dengan Efek Emboss */
+        .angpao-front {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 230px;
+            background: var(--red-paper);
+            background-image: linear-gradient(to top, rgba(0, 0, 0, 0.3), transparent);
+            border-radius: 0 0 15px 15px;
+            z-index: 3;
+            border-top: 2px solid var(--gold-border);
+            overflow: hidden;
+        }
+
+        /* Garis Emas Hiasan Saku */
+        .angpao-front::after {
+            content: "";
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        /* Penutup (Flap) Mewah */
+        .flap {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            height: 140px;
+            background: var(--red-paper);
+            border-radius: 15px 15px 115px 115px;
+            z-index: 4;
+            transform-origin: top;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding-bottom: 25px;
+        }
+
+        /* Seal Emas Glossy */
+        .seal {
+            width: 80px;
+            height: 80px;
+            background: var(--gold-gradient);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 45px;
+            color: #4a0000;
+            border: 3px solid #8b6d1b;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.6), inset 0 0 10px white;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% {
+                filter: brightness(1);
+            }
+
+            50% {
+                filter: brightness(1.2);
+            }
+
+            100% {
+                filter: brightness(1);
+            }
+        }
+
+        /* State Terbuka */
+        .angpao-container.open .flap {
+            transform: rotateX(170deg);
+            z-index: 1;
+        }
+
+        .angpao-container.open .message-card {
+            transform: translate(-50%, -180px) scale(1.05);
+        }
+
+        /* Teks Instruksi */
+        .title-text {
+            color: #ffd700;
+            font-size: 1.1rem;
+            margin-top: 60px;
+            letter-spacing: 4px;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            transition: 0.5s;
+            font-weight: bold;
+        }
+
+        .hide-text {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="main-wrapper">
+        <div class="angpao-container" id="angpao" onclick="openAngpao()">
+            <div class="paper-texture"></div>
+
+            <div class="message-card">
+                <div style="font-size: 50px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));">🧧</div>
+                <h2>HAPPY<br>NEW YEAR</h2>
+                <p style="color: #444; font-size: 14px; text-align: center; font-style: italic;">
+                    "May prosperity and <br>good fortune be with you <br>throughout the 2026."
+                </p>
+                <div style="margin-top: 15px; color: var(--red-paper); font-weight: bold; letter-spacing: 2px;">GONG XI
+                    FA CAI</div>
+            </div>
+
+            <div class="angpao-front"></div>
+
+            <div class="flap">
+                <div class="seal">福</div>
+            </div>
+        </div>
+
+        <div class="title-text" id="hint">TAP TO OPEN PROSPERITY</div>
+    </div>
+
+    <script>
+        function openAngpao() {
+            const container = document.getElementById('angpao');
+            const hint = document.getElementById('hint');
+
+            if (!container.classList.contains('open')) {
+                container.classList.add('open');
+                hint.classList.add('hide-text');
+
+                // Efek Petasan Super Meriah
+                setTimeout(shootFirework, 300);
+            }
+        }
+
+        function shootFirework() {
+            const end = Date.now() + 6000;
+            const colors = ['#ff0000', '#ffd700', '#ffffff', '#ff4d4d', '#ff8e8e'];
+
+            (function frame() {
+                // Petasan Samping
+                confetti({
+                    particleCount: 10,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0, y: 0.8 },
+                    colors: colors
+                });
+                confetti({
+                    particleCount: 10,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1, y: 0.8 },
+                    colors: colors
+                });
+
+                // Ledakan Tengah (Firework Style)
+                if (Math.random() > 0.8) {
+                    confetti({
+                        particleCount: 100,
+                        startVelocity: 30,
+                        spread: 360,
+                        origin: { x: Math.random(), y: Math.random() - 0.2 },
+                        colors: ['#ffd700', '#ffffff', '#ff0000'],
+                        shapes: ['circle', 'star'],
+                        gravity: 0.8,
+                        scalar: 1.2,
+                        drift: 0,
+                    });
+                }
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+    </script>
+</body>
+
+</html>
